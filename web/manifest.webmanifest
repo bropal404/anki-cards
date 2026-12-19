@@ -4,7 +4,7 @@
   "description": "Anki-style MCQ trainer for NID DAT general awareness",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f6f7fb",
-  "theme_color": "#4f46e5",
+  "background_color": "#f5f9fc",
+  "theme_color": "#4f8db5",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

@@ -7,9 +7,9 @@ const K = {
 };
 const MIN = 60e3, DAY = 864e5;
 const LEVELS = ['easy', 'medium', 'hard'];
-const LABELS = { repeat: 'Repeat (PYQ)', similar_last_year: 'Similar to last year', claude: 'Claude new' };
+const LABELS = { repeat: 'Repeat', similar_last_year: 'Similar', claude: 'New' };
 const LABEL_SHORT = { repeat: 'Repeat', similar_last_year: 'Similar', claude: 'New' };
-const MODES = { review: 'Review (spaced)', practice: 'Practice (random)', weak: 'Weak spots', starred: 'Starred' };
+const MODES = { review: 'Review', practice: 'Practice', weak: 'Weak', starred: 'Starred' };
 const TIMER_PRESETS = [0, 15, 30, 45, 60, 90];
 const SIZE_PRESETS = [10, 20, 30, 50, 0];
 const STATUS = { new: 'New', due: 'Due', learning: 'Learning', review: 'Review', mastered: 'Mastered' };
@@ -105,10 +105,10 @@ function metaChips(q, withStatus) {
     ${q.time_sensitive ? `<span class="chip" title="Time-sensitive fact">as of ${esc(q.as_of)}</span>` : ''}`;
 }
 function explainBlock(q) {
-  return `<div class="card explain">
+  return `<div class="explain">
     <p>${esc(q.explanation)}</p>
-    ${q.pyq_ref ? `<div class="ref">📄 ${esc(q.pyq_ref)}</div>` : ''}
-    <div class="ref">${esc(q.id)} · <a href="#/q/${encodeURIComponent(q.id)}">open card</a></div>
+    ${q.pyq_ref ? `<div class="ref">${esc(q.pyq_ref)}</div>` : ''}
+    <div class="ref"><a href="#/q/${encodeURIComponent(q.id)}">${esc(q.id)}</a></div>
   </div>`;
 }
 
@@ -139,7 +139,7 @@ function viewHome() {
   const catCount = code => DB.questions.filter(q => q.category_code === code).length;
 
   $app.innerHTML = `
-    ${resumable ? `<div class="card resume"><div><b>Unfinished session</b><div class="muted small">${esc(session.title)} · ${session.idx}/${session.queue.length} done</div></div>
+    ${resumable ? `<div class="card resume"><div><b>Unfinished session</b><div class="muted small">${esc(session.title)}  ${session.idx}/${session.queue.length}</div></div>
       <div class="row-btns"><a class="btn primary" href="#/study">Resume</a><button class="btn ghost" id="discard">Discard</button></div></div>` : ''}
     <div class="tiles">
       <div class="tile"><b>${c.due}</b><span>Due now</span></div>
@@ -150,10 +150,10 @@ function viewHome() {
     <div class="card">
       <h3>Mode</h3>
       <div class="seg" data-set="mode">${Object.entries(MODES).map(([k, v]) => `<button data-v="${k}" class="${settings.mode === k ? 'on' : ''}">${v}<small>${c[k]}</small></button>`).join('')}</div>
-      <h3>Timer per question</h3>
+      <h3>Timer</h3>
       <div class="seg" data-set="timer">${TIMER_PRESETS.map(t => `<button data-v="${t}" class="${settings.timer === t ? 'on' : ''}">${t ? t + 's' : 'Off'}</button>`).join('')}</div>
-      <label class="inline">Custom <input type="number" id="customTimer" min="0" max="600" value="${settings.timer}"> seconds</label>
-      <h3>Session size</h3>
+      <label class="inline"><input type="number" id="customTimer" min="0" max="600" value="${settings.timer}"> sec</label>
+      <h3>Size</h3>
       <div class="seg" data-set="sessionSize">${SIZE_PRESETS.map(s => `<button data-v="${s}" class="${settings.sessionSize === s ? 'on' : ''}">${s || 'All'}</button>`).join('')}</div>
       <h3>Difficulty</h3>
       <div class="chips">${LEVELS.map(l => `<button class="chip-btn ${settings.levels.includes(l) ? 'on' : ''}" data-list="levels" data-v="${l}">${l}</button>`).join('')}</div>
@@ -162,7 +162,7 @@ function viewHome() {
       <h3>Categories <span><button class="btn link" id="catAll">All</button><button class="btn link" id="catNone">None</button></span></h3>
       <div class="chips">${Object.entries(DB.categories).map(([k, v]) => `<button class="chip-btn ${settings.cats.includes(k) ? 'on' : ''}" data-list="cats" data-v="${k}">${esc(v)}<small>${catCount(k)}</small></button>`).join('')}</div>
     </div>
-    <div class="start-bar"><div><button class="btn primary big" id="start" ${planned ? '' : 'disabled'}>${planned ? `Start ${MODES[settings.mode]} · ${planned} questions` : 'Nothing to study with these filters'}</button></div></div>`;
+    <div class="start-bar"><div><button class="btn primary big" id="start" ${planned ? '' : 'disabled'}>${planned ? `Start ${MODES[settings.mode]}  [${planned}]` : 'No questions'}</button></div></div>`;
 
   $app.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -206,9 +206,9 @@ function viewStudy() {
       <div class="study-top">
         <span class="count">${session.idx + 1} / ${n}</span>
         <div class="bar"><i style="width:${(session.idx / n * 100).toFixed(1)}%"></i></div>
-        <button class="icon ${p?.starred ? 'on' : ''}" id="btnStar" title="Star (S)">${p?.starred ? '★' : '☆'}</button>
-        ${c.timed && !c.answered ? `<button class="icon" id="btnPause" title="Pause (P)">${timer.pausedByUser ? '▶' : '❚❚'}</button>` : ''}
-        <button class="icon" id="btnEnd" title="End session">✕</button>
+        <button class="icon ${p?.starred ? 'on' : ''}" id="btnStar" title="Star (S)">${p?.starred ? 'Starred' : 'Star'}</button>
+        ${c.timed && !c.answered ? `<button class="icon" id="btnPause" title="Pause (P)">${timer.pausedByUser ? 'Resume' : 'Pause'}</button>` : ''}
+        <button class="icon" id="btnEnd" title="End session">End</button>
       </div>
       ${c.timed ? `<div class="timer" id="timer"><i id="timerFill"></i><span id="timerText"></span></div>` : ''}
       <div class="chips">${metaChips(q)}</div>
@@ -237,24 +237,23 @@ function viewStudy() {
 function renderAfter(q) {
   const c = session.cur, p = P(q.uid);
   const shown = 'ABCD'[c.order.indexOf(q.answer)];
-  const verdict = c.timeout ? `<div class="verdict bad">⏱ Time's up</div>` : c.ok ? `<div class="verdict good">✓ Correct</div>` : `<div class="verdict bad">✗ Not quite</div>`;
+  const verdict = c.timeout ? `<div class="verdict bad">Time up</div>` : c.ok ? `<div class="verdict good">Correct</div>` : `<div class="verdict bad">Wrong</div>`;
   let buttons;
   if (session.mode === 'review' && c.ok) {
     const prev = g => fmtIvl(nextState(p, g).due - Date.now());
     buttons = `<div class="rate">
-      <button class="again" data-g="0">Again<small>${prev(0)} · 1</small></button>
-      <button class="hard" data-g="1">Hard<small>${prev(1)} · 2</small></button>
-      <button class="good" data-g="2">Good<small>${prev(2)} · 3 / ↵</small></button>
-      <button class="easy" data-g="3">Easy<small>${prev(3)} · 4</small></button></div>`;
+      <button class="again" data-g="0">Again<small>${prev(0)}</small></button>
+      <button class="hard" data-g="1">Hard<small>${prev(1)}</small></button>
+      <button class="good" data-g="2">Good<small>${prev(2)}</small></button>
+      <button class="easy" data-g="3">Easy<small>${prev(3)}</small></button></div>`;
   } else {
-    buttons = `<div class="rate one"><button class="next" data-g="${c.ok ? 2 : 0}">Next<small>${c.ok ? '' : 'will come back soon · '}Enter</small></button></div>`;
+    buttons = `<div class="rate one"><button class="next" data-g="${c.ok ? 2 : 0}">Next</button></div>`;
   }
   document.getElementById('after').innerHTML = `<div class="after">
     ${verdict}
     ${c.ok ? '' : `<div>Answer: <b>${shown}. ${esc(q.answer_text)}</b></div>`}
     ${explainBlock(q)}
-    ${buttons}
-    <div class="kbd-hint">Keys: 1–4 rate · Enter next · S star</div></div>`;
+    ${buttons}</div>`;
   document.querySelectorAll('.rate button').forEach(b => b.addEventListener('click', () => rate(+b.dataset.g)));
 }
 
@@ -292,13 +291,13 @@ function rate(g) {
 function toggleStar(uid) {
   const p = P(uid); p.starred = !p.starred; saveProgress();
   const b = document.getElementById('btnStar');
-  if (b) { b.textContent = p.starred ? '★' : '☆'; b.classList.toggle('on', p.starred); }
+  if (b) { b.textContent = p.starred ? 'Starred' : 'Star'; b.classList.toggle('on', p.starred); }
   toast(p.starred ? 'Starred' : 'Unstarred');
 }
 function togglePause() {
   timer.pausedByUser = !timer.pausedByUser;
   document.getElementById('study')?.classList.toggle('paused', timer.pausedByUser);
-  const b = document.getElementById('btnPause'); if (b) b.textContent = timer.pausedByUser ? '▶' : '❚❚';
+  const b = document.getElementById('btnPause'); if (b) b.textContent = timer.pausedByUser ? 'Resume' : 'Pause';
 }
 function startTimer() {
   stopTimer();
@@ -320,7 +319,7 @@ function updateTimerUI() {
   if (!c || !f || !c.timed) return;
   const frac = Math.max(0, c.remaining / c.total);
   f.style.width = (frac * 100) + '%';
-  t.textContent = c.answered && !c.timeout ? `answered in ${(c.elapsed / 1000).toFixed(1)}s` : Math.ceil(c.remaining / 1000) + 's';
+  t.textContent = c.answered && !c.timeout ? `${(c.elapsed / 1000).toFixed(1)}s` : Math.ceil(c.remaining / 1000) + 's';
   document.getElementById('timer').classList.toggle('warn', frac < 0.25 && !c.answered);
 }
 
@@ -332,13 +331,13 @@ function viewSummary() {
   const mins = Math.round((Date.now() - session.startedAt) / MIN);
   $app.innerHTML = `
     <div class="card">
-      <div class="muted small">${esc(session.title)} · finished</div>
+      <div class="muted small">${esc(session.title)}</div>
       <div class="score">${ok} / ${first.length}</div>
-      <div class="muted">${pct(ok, first.length)}% first-try accuracy · ${avg.toFixed(1)}s avg per question · ${mins} min</div>
+      <div class="muted">${pct(ok, first.length)}%  /  ${avg.toFixed(1)}s avg  /  ${mins} min</div>
     </div>
-    ${wrong.length ? `<div class="card wrong-list"><h3>Missed (${wrong.length})</h3>${wrong.map(u => { const q = DB.byUid[u]; return q ? `<a href="#/q/${encodeURIComponent(q.id)}"><span>${q.id}</span>${esc(q.question)}</a>` : ''; }).join('')}</div>` : ''}
+    ${wrong.length ? `<div class="card wrong-list"><h3>Missed [${wrong.length}]</h3>${wrong.map(u => { const q = DB.byUid[u]; return q ? `<a href="#/q/${encodeURIComponent(q.id)}"><span>${q.id}</span>${esc(q.question)}</a>` : ''; }).join('')}</div>` : ''}
     <div class="row-btns">
-      ${wrong.length ? `<button class="btn primary" id="retry">Retry missed (${wrong.length})</button>` : ''}
+      ${wrong.length ? `<button class="btn primary" id="retry">Retry missed [${wrong.length}]</button>` : ''}
       <button class="btn" id="done">Done</button>
     </div>`;
   const r = document.getElementById('retry'); if (r) r.onclick = () => startSession('practice', shuffle(wrong), 'Retry missed');
@@ -359,24 +358,24 @@ function viewBrowse() {
   $app.innerHTML = `
     <div class="card">
       <div class="filters">
-        <input type="search" id="bq" placeholder="Search questions, answers, explanations, IDs…" value="${esc(s.q)}">
+        <input type="search" id="bq" placeholder="Search" value="${esc(s.q)}">
         <select id="bcat">${opt('', 'All categories', s.cat)}${Object.entries(DB.categories).map(([k, v]) => opt(k, v, s.cat)).join('')}</select>
-        <select id="bstatus">${opt('', 'Any status', s.status)}${Object.entries(STATUS).map(([k, v]) => opt(k, v, s.status)).join('')}${opt('wrong', 'Wrong last time', s.status)}${opt('starred', 'Starred', s.status)}</select>
-        <select id="blevel">${opt('', 'Any difficulty', s.level)}${LEVELS.map(l => opt(l, l, s.level)).join('')}</select>
-        <select id="blabel">${opt('', 'Any source', s.label)}${Object.entries(LABELS).map(([k, v]) => opt(k, v, s.label)).join('')}</select>
-        <button class="btn ghost" id="bclear">Clear filters</button>
+        <select id="bstatus">${opt('', 'Status', s.status)}${Object.entries(STATUS).map(([k, v]) => opt(k, v, s.status)).join('')}${opt('wrong', 'Wrong last', s.status)}${opt('starred', 'Starred', s.status)}</select>
+        <select id="blevel">${opt('', 'Difficulty', s.level)}${LEVELS.map(l => opt(l, l, s.level)).join('')}</select>
+        <select id="blabel">${opt('', 'Source', s.label)}${Object.entries(LABELS).map(([k, v]) => opt(k, v, s.label)).join('')}</select>
+        <button class="btn ghost" id="bclear">Clear</button>
       </div>
     </div>
-    <div class="list-head"><span class="muted" id="bcount"></span><button class="btn primary" id="bpractice">Practice these</button></div>
+    <div class="list-head"><span class="muted" id="bcount"></span><button class="btn primary" id="bpractice">Practice</button></div>
     <div id="blist"></div>`;
   const renderList = () => {
     const list = browseList();
-    document.getElementById('bcount').textContent = `${list.length} question${list.length === 1 ? '' : 's'}`;
+    document.getElementById('bcount').textContent = `${list.length}`;
     document.getElementById('bpractice').disabled = !list.length;
     document.getElementById('blist').innerHTML = list.map(q => `
       <a class="qrow" href="#/q/${encodeURIComponent(q.id)}">
         <div class="top"><span class="qid">${q.id}</span><span>${esc(q.question)}</span></div>
-        <div class="chips"><span class="chip ${q.level}">${q.level}</span><span class="chip ${q.label}">${LABEL_SHORT[q.label]}</span><span class="chip st-${status(q)}">${STATUS[status(q)]}</span>${progress[q.uid]?.starred ? '<span class="chip">★</span>' : ''}</div>
+        <div class="chips"><span class="chip ${q.level}">${q.level}</span><span class="chip ${q.label}">${LABEL_SHORT[q.label]}</span><span class="chip st-${status(q)}">${STATUS[status(q)]}</span>${progress[q.uid]?.starred ? '<span class="chip">*</span>' : ''}</div>
       </a>`).join('') || '<div class="empty">No matches.</div>';
   };
   const bind = (id, key, ev = 'change') => document.getElementById(id).addEventListener(ev, e => { s[key] = e.target.value; saveBrowse(); renderList(); });
@@ -400,11 +399,11 @@ function viewQuestion(id) {
   const p = progress[q.uid];
   $app.innerHTML = `
     <div class="qnav">
-      <a class="btn ghost" href="#/browse">← Browse</a>
+      <a class="btn ghost" href="#/browse">&lt; Back</a>
       <span class="mid">${i + 1} / ${nav.length}</span>
       <div class="row-btns">
-        <a class="btn ${prev ? '' : 'disabled'}" ${prev ? `href="#/q/${encodeURIComponent(prev.id)}"` : ''} aria-label="Previous">‹</a>
-        <a class="btn ${next ? '' : 'disabled'}" ${next ? `href="#/q/${encodeURIComponent(next.id)}"` : ''} aria-label="Next">›</a>
+        <a class="btn ${prev ? '' : 'disabled'}" ${prev ? `href="#/q/${encodeURIComponent(prev.id)}"` : ''} aria-label="Previous">&lt;</a>
+        <a class="btn ${next ? '' : 'disabled'}" ${next ? `href="#/q/${encodeURIComponent(next.id)}"` : ''} aria-label="Next">&gt;</a>
       </div>
     </div>
     <div class="card">
@@ -413,20 +412,20 @@ function viewQuestion(id) {
       <div class="options">
         ${['A', 'B', 'C', 'D'].map(k => `<div class="opt ${reveal.on ? (k === q.answer ? 'correct' : 'dim') : ''}"><span class="key">${k}</span><span>${esc(q.options[k])}</span></div>`).join('')}
       </div>
-      <div style="margin-top:14px">${reveal.on ? explainBlock(q) : `<button class="btn primary" id="reveal">Reveal answer (Space)</button>`}</div>
+      <div style="margin-top:14px">${reveal.on ? explainBlock(q) : `<button class="btn primary" id="reveal">Reveal</button>`}</div>
     </div>
     <div class="card">
-      <h3>Your progress on this card</h3>
+      <h3>Progress</h3>
       <div class="kv">
         <div><b>${STATUS[status(q)]}</b><span>Status</span></div>
         <div><b>${p?.seen || 0}</b><span>Attempts</span></div>
-        <div><b>${p?.seen ? pct(p.correct, p.seen) + '%' : '–'}</b><span>Accuracy</span></div>
-        <div><b>${p?.seen ? rel(p.due) : '–'}</b><span>Next review</span></div>
+        <div><b>${p?.seen ? pct(p.correct, p.seen) + '%' : '-'}</b><span>Accuracy</span></div>
+        <div><b>${p?.seen ? rel(p.due) : '-'}</b><span>Next</span></div>
       </div>
       <div class="row-btns" style="margin-top:14px">
-        <button class="btn primary" id="qpractice">Practice this card</button>
-        <button class="btn" id="qstar">${p?.starred ? '★ Starred' : '☆ Star'}</button>
-        ${p?.seen ? `<button class="btn danger" id="qreset">Reset progress</button>` : ''}
+        <button class="btn primary" id="qpractice">Practice</button>
+        <button class="btn" id="qstar">${p?.starred ? 'Starred' : 'Star'}</button>
+        ${p?.seen ? `<button class="btn danger" id="qreset">Reset</button>` : ''}
       </div>
     </div>`;
   const r = document.getElementById('reveal'); if (r) r.onclick = () => { reveal.on = true; viewQuestion(id); };
@@ -450,25 +449,25 @@ function viewStats() {
   let streak = 0; for (let i = 0; ; i++) { if ((history[todayKey(new Date(now - i * DAY))] || {}).n) streak++; else if (i > 0 || !today.n) { if (i === 0) continue; break; } if (i > 400) break; }
   const row = (label, a, attrs = '') => `<tr ${attrs}><td>${esc(label)}</td><td class="num">${a.seen}/${a.total}</td>
     <td class="hide-sm"><div class="meter"><i style="width:${pct(a.seen, a.total)}%"></i></div></td>
-    <td class="num">${a.att ? pct(a.cor, a.att) + '%' : '–'}</td><td class="num">${a.due}</td></tr>`;
+    <td class="num">${a.att ? pct(a.cor, a.att) + '%' : '-'}</td><td class="num">${a.due}</td></tr>`;
   const head = `<tr><th></th><th class="num">Seen</th><th class="hide-sm">Coverage</th><th class="num">Accuracy</th><th class="num">Due</th></tr>`;
   $app.innerHTML = `
     <div class="tiles">
       <div class="tile"><b>${t.seen}/${t.total}</b><span>Seen</span></div>
       <div class="tile"><b>${t.att ? pct(t.cor, t.att) : 0}%</b><span>Accuracy</span></div>
       <div class="tile"><b>${t.due}</b><span>Due now</span></div>
-      <div class="tile"><b>${t.mastered}</b><span>Mastered (≥7d)</span></div>
-      <div class="tile"><b>${today.n}</b><span>Answered today</span></div>
-      <div class="tile"><b>${streak}</b><span>Day streak</span></div>
+      <div class="tile"><b>${t.mastered}</b><span>Mastered</span></div>
+      <div class="tile"><b>${today.n}</b><span>Today</span></div>
+      <div class="tile"><b>${streak}</b><span>Streak</span></div>
     </div>
-    <div class="card"><h3>Last 14 days</h3>
+    <div class="card"><h3>14 days</h3>
       <div class="days">${days.map(d => `<div title="${d.k}: ${d.n} answered, ${pct(d.c, d.n)}%"><i style="height:${d.n / maxN * 100}%"></i><span>${d.lbl}</span></div>`).join('')}</div>
     </div>
-    <div class="card"><h3>By category <span class="muted small">tap to browse</span></h3>
+    <div class="card"><h3>Category</h3>
       <table>${head}${Object.entries(DB.categories).map(([k, v]) => row(v, agg(all.filter(q => q.category_code === k)), `class="click" data-cat="${k}"`)).join('')}</table>
     </div>
-    <div class="card"><h3>By difficulty</h3><table>${head}${LEVELS.map(l => row(l, agg(all.filter(q => q.level === l)))).join('')}</table></div>
-    <div class="card"><h3>By source</h3><table>${head}${Object.entries(LABELS).map(([k, v]) => row(v, agg(all.filter(q => q.label === k)))).join('')}</table></div>`;
+    <div class="card"><h3>Difficulty</h3><table>${head}${LEVELS.map(l => row(l, agg(all.filter(q => q.level === l)))).join('')}</table></div>
+    <div class="card"><h3>Source</h3><table>${head}${Object.entries(LABELS).map(([k, v]) => row(v, agg(all.filter(q => q.label === k)))).join('')}</table></div>`;
   $app.querySelectorAll('tr[data-cat]').forEach(tr => tr.onclick = () => { browseState = { q: '', cat: tr.dataset.cat, level: '', label: '', status: '' }; saveBrowse(); location.hash = '#/browse'; });
 }
 
@@ -479,28 +478,25 @@ function viewSettings() {
       <h3>Appearance</h3>
       <div class="seg" data-set="theme">${['auto', 'light', 'dark'].map(t => `<button data-v="${t}" class="${settings.theme === t ? 'on' : ''}">${t}</button>`).join('')}</div>
       <h3>Study</h3>
-      <label class="switch">Shuffle option order every time <input type="checkbox" id="sshuffle" ${settings.shuffle ? 'checked' : ''}></label>
-      <label class="switch">New cards per review session <input type="number" id="snew" min="0" max="500" value="${settings.newPerSession}"></label>
+      <label class="switch">Shuffle options <input type="checkbox" id="sshuffle" ${settings.shuffle ? 'checked' : ''}></label>
+      <label class="switch">New cards per review <input type="number" id="snew" min="0" max="500" value="${settings.newPerSession}"></label>
     </div>
     <div class="card">
-      <h3>Your data</h3>
-      <p class="muted small">Progress is saved in this browser only (localStorage) and works offline once loaded. Export a backup to move it to another device.</p>
+      <h3>Data</h3>
       <div class="row-btns">
-        <button class="btn" id="export">Export progress</button>
-        <label class="btn">Import progress<input type="file" id="import" accept="application/json" hidden></label>
-        <button class="btn danger" id="reset">Reset all progress</button>
+        <button class="btn" id="export">Export</button>
+        <label class="btn">Import<input type="file" id="import" accept="application/json" hidden></label>
+        <button class="btn danger" id="reset">Reset all</button>
       </div>
     </div>
     <div class="card help">
-      <h3>Keyboard shortcuts</h3>
+      <h3>Keys</h3>
       <ul>
-        <li><kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd>: choose an option</li>
-        <li>After answering: <kbd>1</kbd> Again · <kbd>2</kbd> Hard · <kbd>3</kbd>/<kbd>Enter</kbd> Good · <kbd>4</kbd> Easy</li>
-        <li><kbd>P</kbd> pause timer · <kbd>S</kbd> star card</li>
-        <li>Card view: <kbd>←</kbd>/<kbd>→</kbd> previous/next · <kbd>Space</kbd> reveal</li>
+        <li><kbd>1</kbd>-<kbd>4</kbd> / <kbd>A</kbd>-<kbd>D</kbd> answer</li>
+        <li><kbd>1</kbd> again <kbd>2</kbd> hard <kbd>3</kbd> good <kbd>4</kbd> easy <kbd>Enter</kbd> next</li>
+        <li><kbd>P</kbd> pause <kbd>S</kbd> star</li>
+        <li><kbd>&lt;</kbd> <kbd>&gt;</kbd> prev / next <kbd>Space</kbd> reveal</li>
       </ul>
-      <h3>About</h3>
-      <p class="muted small">${DB.questions.length} questions · data version ${esc(DB.version)}. "Repeat" = asked in a past paper (memory-based); "Similar" = same pattern as last year's question; "New" = written fresh.</p>
     </div>`;
   $app.querySelector('[data-set="theme"]').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; settings.theme = b.dataset.v; saveSettings(); applyTheme(); viewSettings(); });
   document.getElementById('sshuffle').onchange = e => { settings.shuffle = e.target.checked; saveSettings(); };

@@ -1,5 +1,5 @@
 // Network-first service worker: always tries fresh files, falls back to cache when offline.
-const CACHE = 'nid-cards-v1';
+const CACHE = 'nid-cards-v2';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './questions.json', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {
