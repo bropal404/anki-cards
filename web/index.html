@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NID Cards</title>
+  <meta name="description" content="Anki-style MCQ trainer for NID DAT general awareness">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><span class="logo">N</span><span>NID Cards</span></a>
+    <nav>
+      <a href="#/" data-nav="home">Study</a>
+      <a href="#/browse" data-nav="browse">Browse</a>
+      <a href="#/stats" data-nav="stats">Stats</a>
+      <a href="#/settings" data-nav="settings">Settings</a>
+    </nav>
+  </header>
+  <main id="app"><div class="loading">Loading questions…</div></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
